@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}My Profile – Workzo{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <aside class="sidebar">
+    <div class="sidebar-title">Customer Menu</div>
+    <a href="{% url 'user_dashboard' %}" class="sidebar-link"><span class="icon">📋</span> My Bookings</a>
+    <a href="{% url 'user_profile' %}"   class="sidebar-link active"><span class="icon">👤</span> My Profile</a>
+    <a href="{% url 'services_list' %}"  class="sidebar-link"><span class="icon">🔍</span> Browse Services</a>
+    <a href="{% url 'logout' %}"         class="sidebar-link"><span class="icon">🚪</span> Logout</a>
+  </aside>
+
+  <div class="dashboard-content">
+    <h2 style="font-family:'Poppins',sans-serif; font-weight:700; margin-bottom:1.5rem;">My Profile</h2>
+
+    <div style="display:grid; grid-template-columns:280px 1fr; gap:2rem; align-items:start;">
+      <!-- Avatar Card -->
+      <div class="card text-center">
+        <div class="worker-avatar" style="width:100px;height:100px;font-size:2.5rem;margin:0 auto 1rem;">
+          {% if form.instance.avatar %}
+            <img src="{{ form.instance.avatar.url }}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />
+          {% else %}
+            {{ user.first_name|first|upper|default:"?" }}
+          {% endif %}
+        </div>
+        <h3>{{ user.get_full_name|default:user.username }}</h3>
+        <p class="text-muted" style="font-size:0.85rem;">{{ user.email }}</p>
+        <span class="badge badge-success mt-1">✅ Customer</span>
+      </div>
+
+      <!-- Edit Form -->
+      <div class="card">
+        <h3 style="margin-bottom:1.25rem;">Edit Your Information</h3>
+        <form method="POST" enctype="multipart/form-data">
+          {% csrf_token %}
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+            <div class="form-group">
+              <label class="form-label">First Name</label>
+              <input type="text" name="first_name" class="form-control" value="{{ user.first_name }}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Last Name</label>
+              <input type="text" name="last_name" class="form-control" value="{{ user.last_name }}" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control" value="{{ user.email }}" />
+          </div>
+
+          {% for field in form %}
+            <div class="form-group">
+              <label class="form-label">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<div class="form-help">{{ field.help_text }}</div>{% endif %}
+              {% if field.errors %}<div class="form-error">{{ field.errors.0 }}</div>{% endif %}
+            </div>
+          {% endfor %}
+
+          <button type="submit" class="btn btn-primary">💾 Save Changes</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Style Django's auto-rendered form fields */
+  #id_phone, #id_city, #id_address { 
+    width:100%; background:var(--bg3); border:1.5px solid var(--border);
+    border-radius:var(--radius-sm); padding:0.7rem 1rem; color:var(--text);
+    font-size:0.92rem; font-family:inherit; outline:none; transition:var(--transition);
+  }
+  #id_phone:focus, #id_city:focus, #id_address:focus { border-color:var(--primary); }
+  @media (max-width:768px) {
+    div[style*="grid-template-columns:280px"] { grid-template-columns:1fr !important; }
+  }
+</style>
+{% endblock %}

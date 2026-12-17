@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}My Bookings – Workzo{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-title">Customer Menu</div>
+    <a href="{% url 'user_dashboard' %}" class="sidebar-link active"><span class="icon">📋</span> My Bookings</a>
+    <a href="{% url 'user_profile' %}"   class="sidebar-link"><span class="icon">👤</span> My Profile</a>
+    <a href="{% url 'services_list' %}"  class="sidebar-link"><span class="icon">🔍</span> Browse Services</a>
+    <a href="{% url 'logout' %}"         class="sidebar-link"><span class="icon">🚪</span> Logout</a>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="dashboard-content">
+    <div style="margin-bottom:1.5rem;">
+      <h2 style="font-family:'Poppins',sans-serif; font-size:1.6rem; font-weight:700;">
+        Welcome, {{ user.first_name|default:user.username }}! 👋
+      </h2>
+      <p class="text-muted">Here are all your service bookings.</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-value">{{ bookings|length }}</div>
+        <div class="stat-label">Total Bookings</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value text-warning">{{ bookings|length }}</div>
+        <div class="stat-label">Pending</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value text-success">0</div>
+        <div class="stat-label">Completed</div>
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+      <h3>Booking History</h3>
+      <a href="{% url 'services_list' %}" class="btn btn-primary btn-sm">+ Book a Service</a>
+    </div>
+
+    {% if bookings %}
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Service</th>
+            <th>Worker</th>
+            <th>Date</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Payment</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in bookings %}
+          <tr>
+            <td>#{{ b.pk }}</td>
+            <td>
+              <a href="{% url 'service_detail' b.service.pk %}">{{ b.service.title }}</a><br/>
+              <small class="text-muted">{{ b.service.category.name }}</small>
+            </td>
+            <td>{{ b.worker.user.get_full_name|default:b.worker.user.username }}<br/>
+              <small class="text-muted">{{ b.worker.city }}</small>
+            </td>
+            <td>{{ b.booking_date|date:"d M Y" }}<br/>
+              <small class="text-muted">{{ b.booking_time|time:"h:i A" }}</small>
+            </td>
+            <td><strong>₹{{ b.total_amount }}</strong></td>
+            <td>
+              {% if b.status == 'pending' %}<span class="badge badge-warning">⏳ Pending</span>
+              {% elif b.status == 'accepted' %}<span class="badge badge-info">✅ Accepted</span>
+              {% elif b.status == 'completed' %}<span class="badge badge-success">🏁 Completed</span>
+              {% elif b.status == 'rejected' %}<span class="badge badge-danger">❌ Rejected</span>
+              {% elif b.status == 'cancelled' %}<span class="badge badge-danger">🚫 Cancelled</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if b.payment_status == 'paid' %}<span class="badge badge-success">💳 Paid</span>
+              {% else %}<span class="badge badge-warning">Pending</span>{% endif %}
+            </td>
+            <td>
+              <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                {% if b.status == 'accepted' and b.payment_status == 'pending' %}
+                  <a href="{% url 'simulate_payment' b.pk %}" class="btn btn-success btn-sm">Pay</a>
+                {% endif %}
+                {% if b.status in 'pending,accepted' %}
+                  <a href="{% url 'cancel_booking' b.pk %}"
+                     onclick="return confirm('Cancel this booking?')"
+                     class="btn btn-danger btn-sm">Cancel</a>
+                {% endif %}
+                {% if b.status == 'completed' and not b.review %}
+                  <a href="{% url 'leave_review' b.pk %}" class="btn btn-warning btn-sm">⭐ Review</a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% else %}
+    <div class="card text-center" style="padding:3rem;">
+      <div style="font-size:4rem; margin-bottom:1rem;">📭</div>
+      <h3>No bookings yet</h3>
+      <p class="text-muted mt-1">Start by browsing our services!</p>
+      <a href="{% url 'services_list' %}" class="btn btn-primary mt-2">Browse Services</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

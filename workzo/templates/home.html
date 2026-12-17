@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% block title %}Workzo – Home{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero ──────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-content fade-in">
+    <div class="hero-badge">⚡ Trusted by 10,000+ users</div>
+    <h1>Book <span class="gradient-text">Skilled Workers</span><br>At Your Doorstep</h1>
+    <p>From plumbing to electrical work, cleaning to carpentry – find expert professionals near you in seconds.</p>
+
+    <form class="search-box" action="{% url 'services_list' %}" method="GET">
+      <input type="text" name="q" placeholder="Search for a service (e.g. Plumber, Electrician…)" />
+      <button type="submit">🔍 Search</button>
+    </form>
+
+    <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+      <a href="{% url 'services_list' %}" class="btn btn-primary btn-lg">Browse Services</a>
+      {% if not user.is_authenticated %}
+      <a href="{% url 'register_worker' %}" class="btn btn-outline btn-lg">Join as Worker</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- ── Stats Bar ──────────────────────────────────── -->
+<div style="background:var(--bg2); border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:1.5rem 2rem;">
+  <div style="max-width:900px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit, minmax(140px,1fr)); gap:1.5rem; text-align:center;">
+    <div><div style="font-size:1.8rem; font-weight:800; color:var(--primary-light);">500+</div><div style="font-size:0.82rem; color:var(--text-muted);">Verified Workers</div></div>
+    <div><div style="font-size:1.8rem; font-weight:800; color:var(--accent);">20+</div><div style="font-size:0.82rem; color:var(--text-muted);">Service Types</div></div>
+    <div><div style="font-size:1.8rem; font-weight:800; color:var(--success);">10K+</div><div style="font-size:0.82rem; color:var(--text-muted);">Happy Customers</div></div>
+    <div><div style="font-size:1.8rem; font-weight:800; color:var(--warning);">4.8 ⭐</div><div style="font-size:0.82rem; color:var(--text-muted);">Average Rating</div></div>
+  </div>
+</div>
+
+<!-- ── Categories ─────────────────────────────────── -->
+{% if categories %}
+<section class="section">
+  <div class="section-header">
+    <h2>Browse by Category</h2>
+    <p>Find the exact service you need</p>
+  </div>
+  <div class="categories-grid">
+    {% for cat in categories %}
+    <a href="{% url 'services_list' %}?category={{ cat.pk }}" class="category-card">
+      <span class="category-icon">{{ cat.icon }}</span>
+      <span class="category-name">{{ cat.name }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- ── Featured Services ───────────────────────────── -->
+{% if services %}
+<section class="section" style="padding-top:0;">
+  <div class="section-header">
+    <h2>Featured Services</h2>
+    <p>Handpicked top services just for you</p>
+  </div>
+  <div class="grid-2">
+    {% for svc in services %}
+    <div class="card service-card fade-in">
+      <div class="card-img-placeholder">{{ svc.category.icon }}</div>
+      <div class="card-body">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.5rem;">
+          <span class="badge badge-primary">{{ svc.category.name }}</span>
+          <span class="service-price">₹{{ svc.price }}</span>
+        </div>
+        <div class="service-title">{{ svc.title }}</div>
+        <div class="service-meta">
+          👤 {{ svc.worker.user.get_full_name|default:svc.worker.user.username }} &nbsp;|&nbsp;
+          📍 {{ svc.worker.city }} &nbsp;|&nbsp;
+          ⏱ {{ svc.duration }} min
+        </div>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">{{ svc.description|truncatechars:90 }}</p>
+        <div style="display:flex; gap:0.5rem; align-items:center; justify-content:space-between;">
+          <div class="stars" title="{{ svc.worker.rating }} stars">
+            {% with r=svc.worker.rating|floatformat:0 %}
+              {% for i in "12345" %}
+                {% if forloop.counter <= r|add:"0" %}⭐{% else %}☆{% endif %}
+              {% endfor %}
+            {% endwith %}
+            <span class="rating-text">({{ svc.worker.total_reviews }})</span>
+          </div>
+          <a href="{% url 'service_detail' svc.pk %}" class="btn btn-primary btn-sm">Book Now</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="text-center mt-3">
+    <a href="{% url 'services_list' %}" class="btn btn-outline btn-lg">View All Services →</a>
+  </div>
+</section>
+{% endif %}
+
+<!-- ── Top Workers ─────────────────────────────────── -->
+{% if top_workers %}
+<section class="section" style="padding-top:0;">
+  <div class="section-header">
+    <h2>Top-Rated Workers</h2>
+    <p>Our most trusted professionals</p>
+  </div>
+  <div class="grid-2">
+    {% for w in top_workers %}
+    <a href="{% url 'worker_public' w.pk %}" class="worker-card" style="text-decoration:none;">
+      <div class="worker-avatar">
+        {% if w.avatar %}
+          <img src="{{ w.avatar.url }}" alt="{{ w.user.username }}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />
+        {% else %}
+          {{ w.user.first_name|first|upper }}
+        {% endif %}
+      </div>
+      <div class="worker-info">
+        <div class="worker-name">{{ w.user.get_full_name|default:w.user.username }}</div>
+        <div class="worker-meta">
+          {% for s in w.skills.all %}<span class="badge badge-primary" style="margin-right:2px;">{{ s.name }}</span>{% endfor %}
+        </div>
+        <div class="worker-meta mt-1">📍 {{ w.city }} &nbsp; ⭐ {{ w.rating }} ({{ w.total_reviews }} reviews)</div>
+      </div>
+      <div style="text-align:right; flex-shrink:0;">
+        <div style="font-weight:700; color:var(--primary-light);">₹{{ w.hourly_rate }}/hr</div>
+        <div style="font-size:0.75rem; color:var(--text-muted);">{{ w.experience }} yrs exp</div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- ── How It Works ────────────────────────────────── -->
+<section class="section" style="padding-top:0;">
+  <div class="section-header">
+    <h2>How Workzo Works</h2>
+    <p>Book a professional in 3 easy steps</p>
+  </div>
+  <div class="grid-3" style="text-align:center;">
+    {% for step in "123" %}
+    <div class="card">
+      {% if forloop.counter == 1 %}
+        <div style="font-size:2.5rem; margin-bottom:1rem;">🔍</div>
+        <h3 style="margin-bottom:0.5rem;">Search</h3>
+        <p class="text-muted" style="font-size:0.9rem;">Browse services by category or search for what you need.</p>
+      {% elif forloop.counter == 2 %}
+        <div style="font-size:2.5rem; margin-bottom:1rem;">📅</div>
+        <h3 style="margin-bottom:0.5rem;">Book</h3>
+        <p class="text-muted" style="font-size:0.9rem;">Pick a date, time and address. Worker will confirm.</p>
+      {% else %}
+        <div style="font-size:2.5rem; margin-bottom:1rem;">✅</div>
+        <h3 style="margin-bottom:0.5rem;">Done!</h3>
+        <p class="text-muted" style="font-size:0.9rem;">Service completed. Pay and leave a review!</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% endblock %}

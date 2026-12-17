@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}Book {{ service.title }} – Workzo{% endblock %}
+
+{% block content %}
+<div class="section-sm" style="padding-top:2rem;">
+  <a href="{% url 'service_detail' service.pk %}" class="btn btn-outline btn-sm" style="margin-bottom:1.5rem;">← Back to Service</a>
+
+  <div style="display:grid; grid-template-columns:1fr 360px; gap:2rem; align-items:start;">
+    <!-- Booking Form -->
+    <div class="card fade-in">
+      <h2 style="font-family:'Poppins',sans-serif; font-weight:700; margin-bottom:0.25rem;">📅 Book this Service</h2>
+      <p class="text-muted" style="margin-bottom:1.5rem;">Fill in the details below and the worker will confirm.</p>
+
+      <form method="POST">
+        {% csrf_token %}
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+          <div class="form-group">
+            <label class="form-label">📅 Preferred Date</label>
+            <input type="date" name="booking_date" class="form-control" required
+              min="{{ today }}" value="{{ form.booking_date.value|default:'' }}" />
+            {% if form.booking_date.errors %}<div class="form-error">{{ form.booking_date.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label">⏰ Preferred Time</label>
+            <input type="time" name="booking_time" class="form-control" required
+              value="{{ form.booking_time.value|default:'' }}" />
+            {% if form.booking_time.errors %}<div class="form-error">{{ form.booking_time.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">📍 Service Address</label>
+          <textarea name="address" class="form-control" rows="3"
+            placeholder="Full address where the service should be performed" required>{{ form.address.value|default:'' }}</textarea>
+          {% if form.address.errors %}<div class="form-error">{{ form.address.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">📝 Special Instructions (Optional)</label>
+          <textarea name="notes" class="form-control" rows="2"
+            placeholder="Any specific requirements or things the worker should know…">{{ form.notes.value|default:'' }}</textarea>
+        </div>
+
+        <div class="divider"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
+          <span class="text-muted">Total Amount</span>
+          <span style="font-size:1.5rem; font-weight:800; color:var(--primary-light);">₹{{ service.price }}</span>
+        </div>
+
+        <div class="alert alert-info" style="margin-bottom:1rem;">
+          💳 Payment is simulated — no real money is charged. You'll be able to mark payment as done after the worker accepts.
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg">
+          Confirm Booking →
+        </button>
+      </form>
+    </div>
+
+    <!-- Service Summary -->
+    <div class="card" style="position:sticky; top:80px;">
+      <h3 style="margin-bottom:1rem;">Booking Summary</h3>
+      <div class="card-img-placeholder" style="height:120px; font-size:3rem;">{{ service.category.icon }}</div>
+
+      <div class="service-title" style="margin-bottom:0.4rem;">{{ service.title }}</div>
+      <div class="service-meta">{{ service.category.name }}</div>
+
+      <div class="divider"></div>
+
+      <div style="font-size:0.88rem; line-height:2.2;">
+        <div style="display:flex; justify-content:space-between;">
+          <span class="text-muted">Worker</span>
+          <span>{{ service.worker.user.get_full_name|default:service.worker.user.username }}</span>
+        </div>
+        <div style="display:flex; justify-content:space-between;">
+          <span class="text-muted">Location</span>
+          <span>{{ service.worker.city }}</span>
+        </div>
+        <div style="display:flex; justify-content:space-between;">
+          <span class="text-muted">Duration</span>
+          <span>~{{ service.duration }} min</span>
+        </div>
+        <div style="display:flex; justify-content:space-between;">
+          <span class="text-muted">Rating</span>
+          <span class="text-warning">{{ service.worker.rating }} ⭐</span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div style="display:flex; justify-content:space-between; font-weight:700; font-size:1.1rem;">
+        <span>Total</span>
+        <span class="text-primary">₹{{ service.price }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  @media (max-width:768px) {
+    div[style*="grid-template-columns:1fr 360px"] { grid-template-columns:1fr !important; }
+    div[style*="position:sticky"] { position:static !important; }
+  }
+</style>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block title %}Edit Worker Profile – Workzo{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <aside class="sidebar">
+    <div class="sidebar-title">Worker Menu</div>
+    <a href="{% url 'worker_dashboard' %}"    class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+    <a href="{% url 'worker_profile_edit' %}" class="sidebar-link active"><span class="icon">👤</span> Edit Profile</a>
+    <a href="{% url 'add_service' %}"         class="sidebar-link"><span class="icon">➕</span> Add Service</a>
+    <a href="{% url 'logout' %}"              class="sidebar-link"><span class="icon">🚪</span> Logout</a>
+  </aside>
+
+  <div class="dashboard-content">
+    <h2 style="font-family:'Poppins',sans-serif; font-weight:700; margin-bottom:1.5rem;">Edit Worker Profile</h2>
+
+    <div style="display:grid; grid-template-columns:260px 1fr; gap:2rem; align-items:start;">
+      <!-- Avatar Card -->
+      <div class="card text-center">
+        <div class="worker-avatar" style="width:90px;height:90px;font-size:2.2rem;margin:0 auto 1rem;">
+          {% if worker.avatar %}
+            <img src="{{ worker.avatar.url }}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />
+          {% else %}
+            {{ worker.user.first_name|first|upper|default:"?" }}
+          {% endif %}
+        </div>
+        <h3>{{ worker.user.get_full_name|default:worker.user.username }}</h3>
+        <p class="text-muted" style="font-size:0.82rem;">{{ worker.city }}</p>
+        <div class="mt-1">
+          {% if worker.status == 'approved' %}<span class="badge badge-success">✅ Approved</span>
+          {% elif worker.status == 'pending' %}<span class="badge badge-warning">⏳ Pending</span>
+          {% else %}<span class="badge badge-danger">❌ Rejected</span>{% endif %}
+        </div>
+        <div class="divider"></div>
+        <div style="font-size:0.85rem; text-align:left; line-height:2;">
+          <div>⭐ {{ worker.rating }} rating</div>
+          <div>📋 {{ worker.total_reviews }} reviews</div>
+          <div>💰 ₹{{ worker.hourly_rate }}/hr</div>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <div class="card">
+        <form method="POST" enctype="multipart/form-data">
+          {% csrf_token %}
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+            <div class="form-group">
+              <label class="form-label">Phone</label>
+              {{ form.phone }}
+              {% if form.phone.errors %}<div class="form-error">{{ form.phone.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+              <label class="form-label">City</label>
+              {{ form.city }}
+              {% if form.city.errors %}<div class="form-error">{{ form.city.errors.0 }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Address</label>
+            {{ form.address }}
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+            <div class="form-group">
+              <label class="form-label">Experience (Years)</label>
+              {{ form.experience }}
+            </div>
+            <div class="form-group">
+              <label class="form-label">Hourly Rate (₹)</label>
+              {{ form.hourly_rate }}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Bio</label>
+            {{ form.bio }}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Skills / Categories</label>
+            <div style="display:flex; flex-wrap:wrap; gap:0.5rem; background:var(--bg3); padding:0.75rem; border-radius:var(--radius-sm); border:1.5px solid var(--border);">
+              {{ form.skills }}
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+            <div class="form-group">
+              <label class="form-label">Profile Picture</label>
+              {{ form.avatar }}
+            </div>
+            <div class="form-group">
+              <label class="form-label">Availability</label>
+              <div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.5rem;">
+                {{ form.is_available }} <span>Available for bookings</span>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary">💾 Save Changes</button>
+          <a href="{% url 'worker_dashboard' %}" class="btn btn-outline" style="margin-left:0.5rem;">Cancel</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* style all django auto-generated form fields */
+  #id_phone, #id_city, #id_address, #id_experience, #id_hourly_rate, #id_bio {
+    width:100%; background:var(--bg3); border:1.5px solid var(--border);
+    border-radius:var(--radius-sm); padding:0.7rem 1rem; color:var(--text);
+    font-size:0.92rem; font-family:inherit; outline:none; box-sizing:border-box;
+  }
+  #id_phone:focus, #id_city:focus, #id_address:focus, #id_experience:focus,
+  #id_hourly_rate:focus, #id_bio:focus { border-color:var(--primary); }
+  #id_address, #id_bio { min-height:80px; resize:vertical; }
+  #id_skills label { color:var(--text); font-size:0.88rem; }
+  @media (max-width:768px) {
+    div[style*="grid-template-columns:260px"] { grid-template-columns:1fr !important; }
+  }
+</style>
+{% endblock %}

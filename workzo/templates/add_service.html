@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}{% if edit %}Edit{% else %}Add{% endif %} Service – Workzo{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <aside class="sidebar">
+    <div class="sidebar-title">Worker Menu</div>
+    <a href="{% url 'worker_dashboard' %}"    class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+    <a href="{% url 'worker_profile_edit' %}" class="sidebar-link"><span class="icon">👤</span> Edit Profile</a>
+    <a href="{% url 'add_service' %}"         class="sidebar-link active"><span class="icon">➕</span> Add Service</a>
+    <a href="{% url 'logout' %}"              class="sidebar-link"><span class="icon">🚪</span> Logout</a>
+  </aside>
+
+  <div class="dashboard-content">
+    <h2 style="font-family:'Poppins',sans-serif; font-weight:700; margin-bottom:1.5rem;">
+      {% if edit %}✏️ Edit Service{% else %}➕ Add New Service{% endif %}
+    </h2>
+
+    <div class="card fade-in" style="max-width:700px;">
+      <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label class="form-label">Service Title</label>
+          <input type="text" name="title" class="form-control"
+            placeholder="e.g. Professional Pipe Repair & Installation"
+            value="{{ form.title.value|default:'' }}" required />
+          {% if form.title.errors %}<div class="form-error">{{ form.title.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <select name="category" class="form-control" required>
+              <option value="">-- Select Category --</option>
+              {% for cat in form.category.field.queryset %}
+              <option value="{{ cat.pk }}"
+                {% if form.category.value == cat.pk|stringformat:"s" %}selected{% endif %}>
+                {{ cat.icon }} {{ cat.name }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Price (₹)</label>
+            <input type="number" name="price" class="form-control" min="0" step="0.01"
+              placeholder="500" value="{{ form.price.value|default:'' }}" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Duration (minutes)</label>
+          <input type="number" name="duration" class="form-control" min="15" step="15"
+            placeholder="60" value="{{ form.duration.value|default:'60' }}" />
+          <div class="form-help">Estimated time to complete this service</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea name="description" class="form-control" rows="4"
+            placeholder="Describe what this service includes, what customers can expect…" required>{{ form.description.value|default:'' }}</textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Service Image (Optional)</label>
+          {{ form.image }}
+          {% if form.instance.image %}<div class="form-help mt-1">Current: {{ form.instance.image }}</div>{% endif %}
+        </div>
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors.0 }}</div>
+        {% endif %}
+
+        <div style="display:flex; gap:0.75rem; margin-top:1rem;">
+          <button type="submit" class="btn btn-primary btn-lg">
+            {% if edit %}💾 Update Service{% else %}➕ Add Service{% endif %}
+          </button>
+          <a href="{% url 'worker_dashboard' %}" class="btn btn-outline btn-lg">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

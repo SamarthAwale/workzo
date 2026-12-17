@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Register as Worker – Workzo{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper" style="padding: 3rem 2rem;">
+  <div class="auth-card fade-in" style="max-width:620px;">
+    <div class="auth-logo">Join as Worker 🔧</div>
+    <p class="auth-subtitle">Register to offer your skills. Admin approval required.</p>
+
+    <div class="alert alert-info" style="margin-bottom:1.5rem;">
+      ℹ️ After registration, an admin will review and approve your profile before you can log in.
+    </div>
+
+    <form method="POST">
+      {% csrf_token %}
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          <input type="text" name="first_name" class="form-control" placeholder="Ramesh" required value="{{ form.first_name.value|default:'' }}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          <input type="text" name="last_name" class="form-control" placeholder="Kumar" required value="{{ form.last_name.value|default:'' }}" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" name="username" class="form-control" placeholder="ramesh_worker" required value="{{ form.username.value|default:'' }}" />
+        {% if form.username.errors %}<div class="form-error">{{ form.username.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" name="email" class="form-control" placeholder="ramesh@email.com" required />
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          <input type="tel" name="phone" class="form-control" placeholder="9876543210" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">City</label>
+          <input type="text" name="city" class="form-control" placeholder="Delhi" />
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+        <div class="form-group">
+          <label class="form-label">Years of Experience</label>
+          <input type="number" name="experience" class="form-control" min="0" max="50" value="0" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Hourly Rate (₹)</label>
+          <input type="number" name="hourly_rate" class="form-control" min="0" step="0.01" value="200" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Address</label>
+        <textarea name="address" class="form-control" rows="2" placeholder="Your address"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Bio / About You</label>
+        <textarea name="bio" class="form-control" rows="2" placeholder="Brief description of your expertise…"></textarea>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" name="password1" class="form-control" required />
+          {% if form.password1.errors %}<div class="form-error">{{ form.password1.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <input type="password" name="password2" class="form-control" required />
+          {% if form.password2.errors %}<div class="form-error">{{ form.password2.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      {% if form.non_field_errors %}
+      <div class="alert alert-danger">{{ form.non_field_errors.0 }}</div>
+      {% endif %}
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top:0.5rem;">Submit Application →</button>
+    </form>
+
+    <div class="divider"></div>
+    <p class="text-center text-muted" style="font-size:0.88rem;">
+      Already registered? <a href="{% url 'login' %}">Sign In</a>
+      &nbsp;|&nbsp; Need services instead? <a href="{% url 'register_user' %}">Register as Customer</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

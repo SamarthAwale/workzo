@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% block title %}Worker Dashboard – Workzo{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-title">Worker Menu</div>
+    <a href="{% url 'worker_dashboard' %}"    class="sidebar-link active"><span class="icon">🏠</span> Dashboard</a>
+    <a href="{% url 'worker_profile_edit' %}" class="sidebar-link"><span class="icon">👤</span> Edit Profile</a>
+    <a href="{% url 'add_service' %}"         class="sidebar-link"><span class="icon">➕</span> Add Service</a>
+    <a href="{% url 'services_list' %}"       class="sidebar-link"><span class="icon">🔍</span> Browse All</a>
+    <a href="{% url 'logout' %}"              class="sidebar-link"><span class="icon">🚪</span> Logout</a>
+  </aside>
+
+  <div class="dashboard-content">
+    <!-- Header -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
+      <div>
+        <h2 style="font-family:'Poppins',sans-serif; font-weight:700;">
+          Welcome, {{ worker.user.first_name|default:worker.user.username }}! 🔧
+        </h2>
+        <p class="text-muted">
+          Status:
+          {% if worker.status == 'approved' %}<span class="badge badge-success">✅ Approved</span>
+          {% elif worker.status == 'pending' %}<span class="badge badge-warning">⏳ Pending Approval</span>
+          {% else %}<span class="badge badge-danger">❌ Rejected</span>{% endif %}
+          &nbsp;
+          {% if worker.is_available %}<span class="badge badge-info">🟢 Available</span>
+          {% else %}<span class="badge badge-danger">🔴 Unavailable</span>{% endif %}
+        </p>
+      </div>
+      <a href="{% url 'add_service' %}" class="btn btn-primary">+ Add New Service</a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-value text-primary">{{ bookings|length }}</div>
+        <div class="stat-label">Total Bookings</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value text-warning">
+          {{ bookings|dictsort:"status"|first|default:"—" }}
+          {% with pending=bookings|length %}{{ pending }}{% endwith %}
+        </div>
+        <div class="stat-label">Pending</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value text-success">{{ worker.rating }}</div>
+        <div class="stat-label">Avg Rating ⭐</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">{{ services|length }}</div>
+        <div class="stat-label">Active Services</div>
+      </div>
+    </div>
+
+    <!-- Incoming Bookings -->
+    <div style="margin-bottom:2rem;">
+      <h3 style="margin-bottom:1rem;">📋 Incoming Bookings</h3>
+      {% if bookings %}
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Service</th>
+              <th>Customer</th>
+              <th>Date & Time</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in bookings %}
+            <tr>
+              <td>#{{ b.pk }}</td>
+              <td>
+                <strong>{{ b.service.title }}</strong><br/>
+                <small class="text-muted">{{ b.service.category.name }}</small>
+              </td>
+              <td>
+                {{ b.customer.get_full_name|default:b.customer.username }}<br/>
+                <small class="text-muted">📍 {{ b.address|truncatechars:30 }}</small>
+              </td>
+              <td>
+                {{ b.booking_date|date:"d M Y" }}<br/>
+                <small class="text-muted">{{ b.booking_time|time:"h:i A" }}</small>
+              </td>
+              <td><strong>₹{{ b.total_amount }}</strong></td>
+              <td>
+                {% if b.status == 'pending' %}<span class="badge badge-warning">⏳ Pending</span>
+                {% elif b.status == 'accepted' %}<span class="badge badge-info">✅ Accepted</span>
+                {% elif b.status == 'completed' %}<span class="badge badge-success">🏁 Done</span>
+                {% elif b.status == 'rejected' %}<span class="badge badge-danger">❌ Rejected</span>
+                {% elif b.status == 'cancelled' %}<span class="badge badge-danger">🚫 Cancelled</span>{% endif %}
+              </td>
+              <td>
+                <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                  {% if b.status == 'pending' %}
+                    <a href="{% url 'respond_booking' b.pk 'accept' %}" class="btn btn-success btn-sm">Accept</a>
+                    <a href="{% url 'respond_booking' b.pk 'reject' %}"
+                       onclick="return confirm('Reject this booking?')"
+                       class="btn btn-danger btn-sm">Reject</a>
+                  {% elif b.status == 'accepted' %}
+                    <a href="{% url 'respond_booking' b.pk 'complete' %}" class="btn btn-primary btn-sm">Mark Done</a>
+                  {% else %}
+                    <span class="text-muted" style="font-size:0.8rem;">—</span>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="card text-center" style="padding:2.5rem;">
+        <div style="font-size:3rem; margin-bottom:0.75rem;">📭</div>
+        <h4>No bookings yet</h4>
+        <p class="text-muted mt-1">Once customers book your services, they'll appear here.</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- My Services -->
+    <div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+        <h3>🛠 My Services</h3>
+        <a href="{% url 'add_service' %}" class="btn btn-outline btn-sm">+ Add</a>
+      </div>
+      {% if services %}
+      <div class="grid-3">
+        {% for svc in services %}
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.75rem;">
+            <span class="badge badge-primary">{{ svc.category.name }}</span>
+            {% if svc.is_active %}<span class="badge badge-success">🟢 Active</span>
+            {% else %}<span class="badge badge-danger">🔴 Inactive</span>{% endif %}
+          </div>
+          <div class="service-title">{{ svc.title }}</div>
+          <div class="service-price" style="margin:0.4rem 0;">₹{{ svc.price }}</div>
+          <div class="service-meta">⏱ {{ svc.duration }} min</div>
+          <p style="font-size:0.82rem; color:var(--text-muted); margin:0.5rem 0 1rem;">{{ svc.description|truncatechars:70 }}</p>
+          <div style="display:flex; gap:0.4rem;">
+            <a href="{% url 'edit_service' svc.pk %}" class="btn btn-outline btn-sm">✏️ Edit</a>
+            <a href="{% url 'delete_service' svc.pk %}"
+               onclick="return confirm('Delete this service?')"
+               class="btn btn-danger btn-sm">🗑 Delete</a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="card text-center" style="padding:2.5rem;">
+        <div style="font-size:3rem; margin-bottom:0.75rem;">🔧</div>
+        <h4>No services listed</h4>
+        <p class="text-muted mt-1">Add your first service so customers can book you.</p>
+        <a href="{% url 'add_service' %}" class="btn btn-primary mt-2">Add Service</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

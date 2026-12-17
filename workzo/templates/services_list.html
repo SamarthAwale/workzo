@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Services – Workzo{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="section-header">
+    <h2>All Services</h2>
+    <p>Find the right professional for any job</p>
+  </div>
+
+  <!-- Filter Bar -->
+  <form method="GET" style="display:flex; gap:1rem; margin-bottom:2rem; flex-wrap:wrap; background:var(--card); padding:1rem 1.5rem; border-radius:var(--radius); border:1px solid var(--border);">
+    <input type="text" name="q" class="form-control" style="flex:2; min-width:200px;" placeholder="🔍 Search services…" value="{{ query }}" />
+    <select name="category" class="form-control" style="flex:1; min-width:150px;">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+      <option value="{{ cat.pk }}" {% if sel_cat == cat.pk|slugify %}selected{% endif %}>{{ cat.icon }} {{ cat.name }}</option>
+      {% endfor %}
+    </select>
+    <input type="text" name="city" class="form-control" style="flex:1; min-width:130px;" placeholder="📍 City" value="{{ sel_city }}" />
+    <button type="submit" class="btn btn-primary">Filter</button>
+    <a href="{% url 'services_list' %}" class="btn btn-outline">Reset</a>
+  </form>
+
+  <!-- Results -->
+  {% if services %}
+  <p class="text-muted mb-2" style="font-size:0.85rem;">Showing {{ services|length }} service(s)</p>
+  <div class="grid-2">
+    {% for svc in services %}
+    <div class="card service-card fade-in">
+      <div class="card-img-placeholder">{{ svc.category.icon }}</div>
+      <div class="card-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+          <span class="badge badge-primary">{{ svc.category.name }}</span>
+          <span class="service-price">₹{{ svc.price }}</span>
+        </div>
+        <div class="service-title">{{ svc.title }}</div>
+        <div class="service-meta">
+          👤 {{ svc.worker.user.get_full_name|default:svc.worker.user.username }}
+          &nbsp;|&nbsp; 📍 {{ svc.worker.city }}
+          &nbsp;|&nbsp; ⏱ {{ svc.duration }} min
+        </div>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin:0.5rem 0 1rem;">{{ svc.description|truncatechars:100 }}</p>
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <div class="stars">
+            {% with r=svc.worker.rating|floatformat:0 %}
+              {% for i in "12345" %}{% if forloop.counter <= r|add:"0" %}⭐{% else %}☆{% endif %}{% endfor %}
+            {% endwith %}
+            <span class="rating-text">({{ svc.worker.total_reviews }})</span>
+          </div>
+          <a href="{% url 'service_detail' svc.pk %}" class="btn btn-primary btn-sm">View & Book</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="text-center" style="padding:4rem 2rem;">
+    <div style="font-size:4rem; margin-bottom:1rem;">🔍</div>
+    <h3>No services found</h3>
+    <p class="text-muted mt-1">Try different search terms or browse all categories.</p>
+    <a href="{% url 'services_list' %}" class="btn btn-primary mt-2">Browse All</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

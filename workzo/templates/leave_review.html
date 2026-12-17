@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Leave a Review – Workzo{% endblock %}
+
+{% block content %}
+<div class="section-sm" style="padding-top:3rem;">
+  <div class="card fade-in" style="max-width:560px; margin:0 auto;">
+    <div style="text-align:center; margin-bottom:1.5rem;">
+      <div style="font-size:3rem; margin-bottom:0.5rem;">⭐</div>
+      <h2 style="font-family:'Poppins',sans-serif; font-weight:700;">Leave a Review</h2>
+      <p class="text-muted">Rate your experience with <strong>{{ booking.worker.user.get_full_name }}</strong></p>
+    </div>
+
+    <!-- Booking Summary -->
+    <div style="background:var(--bg3); border-radius:var(--radius-sm); padding:1rem; margin-bottom:1.5rem; font-size:0.88rem;">
+      <div style="display:flex; justify-content:space-between; margin-bottom:0.3rem;">
+        <span class="text-muted">Service</span>
+        <span>{{ booking.service.title }}</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:0.3rem;">
+        <span class="text-muted">Date</span>
+        <span>{{ booking.booking_date|date:"d M Y" }}</span>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <span class="text-muted">Amount Paid</span>
+        <span>₹{{ booking.total_amount }}</span>
+      </div>
+    </div>
+
+    <form method="POST">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label class="form-label">Your Rating</label>
+        <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+          {% for choice in form.rating.field.choices %}
+          <label style="display:flex; align-items:center; gap:0.4rem; cursor:pointer; padding:0.5rem 0.75rem; border:1.5px solid var(--border); border-radius:var(--radius-sm); transition:var(--transition);"
+                 id="label-rating-{{ forloop.counter }}"
+                 onclick="highlightRating(this)">
+            <input type="radio" name="rating" value="{{ choice.0 }}"
+              style="accent-color:var(--primary);"
+              {% if forloop.counter == 5 %}checked{% endif %} />
+            {{ choice.1 }}
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Your Comment</label>
+        <textarea name="comment" class="form-control" rows="4"
+          placeholder="Share your experience – was the worker professional, timely, did they do a good job?" required></textarea>
+        {% if form.comment.errors %}<div class="form-error">{{ form.comment.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div style="display:flex; gap:0.75rem; margin-top:1rem;">
+        <button type="submit" class="btn btn-primary btn-lg">Submit Review ⭐</button>
+        <a href="{% url 'user_dashboard' %}" class="btn btn-outline btn-lg">Skip</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function highlightRating(label) {
+  document.querySelectorAll('[id^="label-rating-"]').forEach(l => {
+    l.style.borderColor = 'var(--border)';
+    l.style.background  = 'transparent';
+  });
+  label.style.borderColor = 'var(--primary)';
+  label.style.background  = 'rgba(108,99,255,0.1)';
+}
+</script>
+{% endblock %}

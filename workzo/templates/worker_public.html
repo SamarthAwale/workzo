@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}{{ worker.user.get_full_name }} – Workzo{% endblock %}
+
+{% block content %}
+<div class="section">
+  <a href="{% url 'services_list' %}" class="btn btn-outline btn-sm" style="margin-bottom:1.5rem;">← Back to Services</a>
+
+  <div style="display:grid; grid-template-columns:300px 1fr; gap:2rem; align-items:start;">
+    <!-- Worker Info Panel -->
+    <div>
+      <div class="card text-center">
+        <div class="worker-avatar" style="width:100px;height:100px;font-size:2.5rem;margin:0 auto 1rem;">
+          {% if worker.avatar %}
+            <img src="{{ worker.avatar.url }}" alt="{{ worker.user.username }}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />
+          {% else %}{{ worker.user.first_name|first|upper|default:"?" }}{% endif %}
+        </div>
+        <h2 style="font-size:1.3rem; font-weight:700;">{{ worker.user.get_full_name|default:worker.user.username }}</h2>
+        <p class="text-muted">📍 {{ worker.city }}</p>
+
+        <div style="margin:1rem 0;">
+          <div style="font-size:2rem; font-weight:800; color:var(--warning);">{{ worker.rating }} ⭐</div>
+          <div style="font-size:0.82rem; color:var(--text-muted);">{{ worker.total_reviews }} reviews</div>
+        </div>
+
+        <span class="badge badge-success">✅ Verified Worker</span>
+
+        <div class="divider"></div>
+
+        <div style="font-size:0.88rem; text-align:left; line-height:2.2;">
+          <div>🏅 <strong>{{ worker.experience }} years</strong> experience</div>
+          <div>💰 <strong>₹{{ worker.hourly_rate }}</strong>/hr base rate</div>
+          <div>
+            🟢 {% if worker.is_available %}<strong>Available</strong>{% else %}<strong class="text-danger">Not Available</strong>{% endif %}
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div style="margin-bottom:0.5rem; font-size:0.82rem; color:var(--text-muted); text-align:left;">Skills:</div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.3rem;">
+          {% for skill in worker.skills.all %}
+            <span class="badge badge-primary">{{ skill.icon }} {{ skill.name }}</span>
+          {% endfor %}
+        </div>
+
+        {% if worker.bio %}
+        <div class="divider"></div>
+        <p style="font-size:0.88rem; color:var(--text-muted); text-align:left;">{{ worker.bio }}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Services + Reviews -->
+    <div>
+      <!-- Services by this worker -->
+      <h3 style="margin-bottom:1rem;">🛠 Services Offered</h3>
+      {% if services %}
+      <div class="grid-2" style="margin-bottom:2rem;">
+        {% for svc in services %}
+        <div class="card service-card">
+          <div class="card-img-placeholder" style="height:120px; font-size:2.5rem;">{{ svc.category.icon }}</div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:0.4rem;">
+            <span class="badge badge-primary">{{ svc.category.name }}</span>
+            <span class="service-price">₹{{ svc.price }}</span>
+          </div>
+          <div class="service-title">{{ svc.title }}</div>
+          <div class="service-meta">⏱ {{ svc.duration }} min</div>
+          <p style="font-size:0.82rem; color:var(--text-muted); margin:0.5rem 0 1rem;">{{ svc.description|truncatechars:80 }}</p>
+          <a href="{% url 'book_service' svc.pk %}" class="btn btn-primary btn-sm">Book Now</a>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="card text-center" style="padding:2rem; margin-bottom:2rem;">
+        <p class="text-muted">This worker hasn't added any services yet.</p>
+      </div>
+      {% endif %}
+
+      <!-- Reviews -->
+      <h3 style="margin-bottom:1rem;">⭐ Customer Reviews ({{ reviews|length }})</h3>
+      {% if reviews %}
+        {% for rev in reviews %}
+        <div class="card" style="margin-bottom:1rem;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
+            <strong>{{ rev.customer.get_full_name|default:rev.customer.username }}</strong>
+            <div class="stars">{% for i in "12345" %}{% if forloop.counter <= rev.rating %}⭐{% else %}☆{% endif %}{% endfor %}</div>
+          </div>
+          <p style="color:var(--text-muted); font-size:0.9rem;">{{ rev.comment }}</p>
+          <div style="font-size:0.78rem; color:var(--text-muted); margin-top:0.5rem;">{{ rev.created_at|date:"d M Y" }}</div>
+        </div>
+        {% endfor %}
+      {% else %}
+      <div class="card text-center" style="padding:2rem;">
+        <p class="text-muted">No reviews yet. Be the first to book and review!</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<style>
+  @media (max-width:768px) {
+    div[style*="grid-template-columns:300px"] { grid-template-columns:1fr !important; }
+  }
+</style>
+{% endblock %}
